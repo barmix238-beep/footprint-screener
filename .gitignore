@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.pkl
+*.log
+.env
+*.key
+keys*
+# локальные настройки и данные других программ сюда не кладём
+footprint_settings.json
+excluded_coins.json
+signals_log.csv

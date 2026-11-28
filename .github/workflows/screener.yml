@@ -1,0 +1,49 @@
+name: screener
+
+# Скринер и бумажная торговля работают на серверах GitHub. Один запуск длится до ~5,7 часа (лимит GitHub 6 часов),
+# следующий стартует по расписанию, состояние продолжается через файлы в папке data/.
+on:
+  schedule:
+    - cron: "10 */6 * * *"      # каждые 6 часов
+  workflow_dispatch:             # ручной запуск кнопкой Run workflow
+    inputs:
+      minutes:
+        description: "Сколько минут работать (до 340)"
+        default: "340"
+
+permissions:
+  contents: write                # нужно, чтобы сохранять итоги в репозиторий
+
+concurrency:
+  group: screener                # два запуска одновременно не нужны
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Установка библиотеки
+        run: pip install websockets
+
+      - name: Самопроверка логики
+        run: python footprint_screener.py --selftest
+
+      - name: Работа скринера и бумажной торговли
+        run: python cloud_runner.py --minutes "${{ github.event.inputs.minutes || '340' }}"
+
+      - name: Сохранить итоги в репозиторий
+        if: always()
+        run: |
+          git config user.name "screener-bot"
+          git config user.email "screener-bot@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "Итоги скринера $(date -u +%Y-%m-%d_%H:%M)"
+          git pull --rebase --autostash || true
+          git push || true
