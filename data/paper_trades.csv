@@ -1,0 +1,3 @@
+time,mode,coin,side,entry,exit,reason,net_pct,hold_min,bucket,n_at_entry,acc_at_entry
+2026-11-28 17:35:40,all,WLFI,LONG,0.016936,0.016766,стоп,-1.084,5.6,60s-A-1,0,0.0
+2026-11-28 17:35:40,all,WLFI,SHORT,0.016952,0.01674,тейк,1.171,2.7,60s-C-1,0,0.0
